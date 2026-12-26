@@ -3,6 +3,7 @@
 import { BadgeCheck, Bell, Menu, Settings, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
+import { PageGlow } from "@/components/shared/decor";
 import { Logo } from "@/components/shared/logo";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { doctorNav, type NavItem } from "@/config/navigation";
@@ -50,6 +51,7 @@ export function DoctorShell({
   const [moreOpen, setMoreOpen] = useState(false);
   return (
     <div className="flex min-h-dvh">
+      <PageGlow />
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col border-r border-border bg-surface lg:flex">
         <div className="flex h-16 items-center px-5">
           <Link href="/doctor" className="rounded-control">

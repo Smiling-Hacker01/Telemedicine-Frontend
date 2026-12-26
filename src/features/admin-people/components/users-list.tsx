@@ -38,7 +38,7 @@ import {
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { toast } from "@/components/ui/toaster";
-import { fullName, humanize } from "@/lib/format";
+import { doctorName, fullName, humanize } from "@/lib/format";
 import { applyApiErrors } from "@/lib/forms";
 import { useSearchParamsState } from "@/lib/use-search-params-state";
 import { useSessionUser } from "@/lib/session/context";
@@ -254,7 +254,7 @@ const columns: Column<AdminUser>[] = [
     cell: (u) => (
       <div className="flex min-w-0 flex-col">
         <span className="truncate font-medium text-ink">
-          {fullName(u, "No name")}
+          {u.role === "DOCTOR" ? doctorName(u) : fullName(u, "No name")}
         </span>
         <span className="truncate text-caption text-ink-secondary">
           {u.email}

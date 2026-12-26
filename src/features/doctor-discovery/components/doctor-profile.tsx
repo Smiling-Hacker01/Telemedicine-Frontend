@@ -13,12 +13,16 @@ import { doctorName, fullName } from "@/lib/format";
 
 export function DoctorHeader({ doctor }: { doctor: Schema<"PublicDoctor"> }) {
   return (
-    <Card>
+    <Card className="overflow-hidden">
+      <div
+        aria-hidden
+        className="h-24 bg-[radial-gradient(rgb(255_255_255/0.14)_1px,transparent_1px),linear-gradient(120deg,var(--color-primary),#2a9d8f_60%,#e9b872)] bg-[size:18px_18px,auto]"
+      />
       <CardContent className="flex flex-col gap-5 sm:flex-row sm:items-start">
         <Avatar
           name={fullName(doctor)}
           size="lg"
-          className="size-16 text-title"
+          className="-mt-14 size-20 text-title ring-4 ring-surface"
         />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">

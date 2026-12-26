@@ -82,6 +82,7 @@ A file exists only when it has content: `account` is an `index.ts` and its compo
 | `account` | Settings: overview, password, two-step sign-in, time zone |
 | `patient-profile` | The patient's own profile |
 | `doctor-discovery` | Search, filters, results, public doctor profile (server-rendered) |
+| `landing` | Home page pieces: the 3D hero (three.js, loaded after the page), specialty marquee, product showcase, tilt cards |
 | `booking` | Slot picker, confirm, reschedule, idempotency per intent |
 | `payments` | Checkout (Razorpay or sandbox), status polling, history, invoices |
 | `appointments` | Lists, the appointment page for patients and doctors, the doctor's agenda |
