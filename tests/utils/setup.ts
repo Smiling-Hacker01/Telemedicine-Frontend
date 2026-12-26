@@ -3,11 +3,14 @@ import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
 // The same variables .env.example documents, so config modules load in tests.
-process.env.NEXT_PUBLIC_APP_URL ??= "http://localhost:3001";
-process.env.NEXT_PUBLIC_WS_BASE_URL ??= "ws://localhost:3000";
-process.env.NEXT_PUBLIC_SMS_ENABLED ??= "false";
-process.env.API_BASE_URL ??= "http://backend.test";
-process.env.SESSION_COOKIE_SECURE ??= "false";
+// Set outright, not defaulted: tests must not depend on the shell or CI
+// environment they run in.
+process.env.NEXT_PUBLIC_APP_URL = "http://localhost:3001";
+process.env.NEXT_PUBLIC_WS_BASE_URL = "ws://localhost:3000";
+process.env.NEXT_PUBLIC_SMS_ENABLED = "false";
+process.env.API_BASE_URL = "http://backend.test";
+process.env.SESSION_COOKIE_SECURE = "false";
+process.env.CSP_CONNECT_ORIGINS = "";
 
 // "server-only" throws outside a React Server environment; tests import server modules directly.
 vi.mock("server-only", () => ({}));
