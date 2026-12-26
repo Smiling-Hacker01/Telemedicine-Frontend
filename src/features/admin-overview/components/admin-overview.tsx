@@ -29,9 +29,10 @@ const STATUS_ORDER = [
 ] as const;
 
 /** The API sends the completion rate as a percentage string, e.g. "50.00%". */
+/** The API's completion rate, a percentage such as "6.25", rounded for display. */
 export function percent(value: string): string {
-  const n = Number.parseFloat(value.replace("%", ""));
-  if (!Number.isFinite(n)) return "—";
+  if (!/^\d+(\.\d+)?$/.test(value)) return "—";
+  const n = Number(value);
   return `${n.toFixed(n > 0 && n < 10 ? 1 : 0)}%`;
 }
 
