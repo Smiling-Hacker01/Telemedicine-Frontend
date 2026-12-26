@@ -110,6 +110,7 @@ Every `PageHeader` is a banner on a light `Backdrop`. Soft shapes are radial gra
 
 - Lucide, 1.75 px stroke, 16 px inline / 20 px in buttons and nav. Icons support labels; an icon-only button always has an accessible name and a tooltip.
 - The Earth texture is NASA's Blue Marble Next Generation with topography and bathymetry (public domain, via Wikimedia Commons), in `public/textures`. `earth-roughness.png` is derived from it so oceans shine and land doesn't.
+- The home page's phone is an iPhone 15 drawn in CSS (`features/landing/components/iphone-frame.tsx`). Its screens are the app's own mobile pages captured at 393 points wide (the screen below the status bar is 393 × 798); a tall page scrolls slowly and back.
 - Product imagery is real: screens of the app itself (in `public/images/product`), captured from a seeded test environment. Retake them when those screens change.
 - No stock photography of doctors and no illustrated mascots. People are shown as **initials avatars** (tinted by a stable hash of the id, from a set of six muted tints that all pass contrast).
 - Empty states use a single quiet line icon and a sentence, not an illustration.
