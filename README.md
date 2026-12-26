@@ -135,7 +135,7 @@ The app is a standard Next.js server (`npm run build`, then `npm start` or the `
 
 ## Known limitations
 
-- **Backend contract limits.** Six places where the API's current answers constrain the UI are listed in [docs/API_GAPS.md](docs/API_GAPS.md). For example, unverified doctors can't list their own open times, and booking references still start with `AMR-`. None is worked around with fake data.
+- **Backend contract limits.** Four places where the API's current answers constrain the UI are listed in [docs/API_GAPS.md](docs/API_GAPS.md). For example, unverified doctors can't list their own open times, and booking references still start with `AMR-`. None is worked around with fake data.
 - **Features the backend doesn't offer** (doctor accept/decline, profile photos, account deletion, real SMS, push notifications, chat read receipts, call recordings and others) are not shown. See [docs/RESEARCH.md §1.6](docs/RESEARCH.md#16-what-the-backend-does-not-support-no-fake-ui-for-these).
 - **Mock refunds stay pending** until the payment sandbox sends `refund.processed`, as a real provider would; the admin payments list shows them as "refund in progress".
 - **English only.** Text is written in plain English; there is no translation layer yet.
