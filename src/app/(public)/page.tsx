@@ -175,25 +175,19 @@ export default async function HomePage() {
         <ol className="relative mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <span
             aria-hidden
-            className="absolute top-[52px] right-[12%] left-[12%] hidden h-px bg-[linear-gradient(90deg,transparent,var(--color-chart-1),transparent)] lg:block"
+            className="absolute top-[47px] right-[12%] left-[12%] hidden border-t-2 border-dashed border-chart-1/45 lg:block"
           />
           {STEPS.map((s, i) => (
             <li key={s.title} className="scroll-reveal">
               <TiltCard className="h-full rounded-[18px]">
                 <div className="relative flex h-full flex-col gap-3 overflow-hidden rounded-[18px] border border-border bg-surface p-6 shadow-float">
-                  <span
-                    aria-hidden
-                    className="absolute -top-3 right-3 text-[4.5rem] leading-none font-semibold text-primary-tint"
-                  >
-                    {i + 1}
-                  </span>
                   <span className="relative flex size-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#2a9d8f,var(--color-primary))] text-on-primary shadow-[0_12px_24px_-10px_rgb(14_90_82/0.7)]">
                     <s.icon className="size-[22px]" aria-hidden />
                   </span>
-                  <p className="relative mt-2 text-caption text-ink-tertiary">
+                  <p className="absolute top-6 right-6 flex h-7 items-center rounded-full border border-primary/15 bg-primary-tint/70 px-3 text-caption font-semibold text-primary">
                     Step {i + 1}
                   </p>
-                  <h3 className="relative text-subtitle font-semibold text-ink">
+                  <h3 className="relative mt-3 text-subtitle font-semibold text-ink">
                     {s.title}
                   </h3>
                   <p className="relative text-body-sm text-ink-secondary">

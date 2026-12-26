@@ -205,3 +205,22 @@
 @utility animate-globe {
   animation: globe 80s linear infinite;
 }
+
+/* The phone mockup scrolls through a tall page and back. */
+@keyframes phone-scroll {
+  0%,
+  14% {
+    transform: translateY(0);
+  }
+  50%,
+  64% {
+    transform: translateY(var(--scroll-to, 0%));
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@utility animate-phone-scroll {
+  animation: phone-scroll 18s var(--ease-standard) infinite;
+}
