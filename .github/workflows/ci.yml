@@ -1,0 +1,116 @@
+name: CI
+
+on:
+  push:
+    branches: [main, staging, deploy]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      e2e_base_url:
+        description: "Run the Playwright journeys against this deployed frontend (leave empty to skip)"
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Changes reach main in one direction only: feature branch -> deploy ->
+  # staging -> main. Branch rules require this check on all three branches.
+  promotion:
+    name: Promotion order
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check the pull request's source branch
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "Not a pull request; nothing to check."
+            exit 0
+          fi
+          case "$BASE" in
+            main) expected="staging" ;;
+            staging) expected="deploy" ;;
+            *) expected="" ;;
+          esac
+          if [ -n "$expected" ] && { [ "$HEAD" != "$expected" ] || [ "$SAME_REPO" != "true" ]; }; then
+            echo "::error::Pull requests into $BASE must come from $expected in this repository, not $HEAD."
+            exit 1
+          fi
+          if [ "$BASE" = "deploy" ] && { [ "$HEAD" = "staging" ] || [ "$HEAD" = "main" ]; }; then
+            echo "::error::$HEAD cannot be merged back into deploy."
+            exit 1
+          fi
+          echo "$HEAD -> $BASE is allowed."
+
+  checks:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Build-time values only; a deployment sets its own.
+      API_BASE_URL: http://localhost:3000
+      NEXT_PUBLIC_WS_BASE_URL: ws://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3001
+      NEXT_PUBLIC_SMS_ENABLED: "false"
+      CSP_CONNECT_ORIGINS: ""
+      SESSION_COOKIE_SECURE: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: No known high or critical vulnerabilities
+        run: npm audit --audit-level=high
+
+      - name: API types match the committed contract
+        run: |
+          npm run api:types
+          git diff --exit-code -- src/lib/api/schema.d.ts
+
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run deps:check
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: Playwright journeys
+    if: github.event_name == 'workflow_dispatch' && inputs.e2e_base_url != ''
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      E2E_BASE_URL: ${{ inputs.e2e_base_url }}
+      E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+      E2E_PATIENT_EMAIL: ${{ secrets.E2E_PATIENT_EMAIL }}
+      E2E_DOCTOR_EMAIL: ${{ secrets.E2E_DOCTOR_EMAIL }}
+      E2E_ADMIN_EMAIL: ${{ secrets.E2E_ADMIN_EMAIL }}
+      E2E_ADMIN_TOTP_SECRET: ${{ secrets.E2E_ADMIN_TOTP_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7
