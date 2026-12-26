@@ -100,7 +100,7 @@ Headings stay modest: hierarchy comes from weight and space, not size. Numbers i
 `components/shared/decor.tsx` holds the pieces that carry the home page's look to the rest of the app, in 2D:
 
 - `Backdrop`: soft colour and a dot grid behind a section. Light for page headers, brand for dark panels.
-- `Globe2D`: the Earth as a flat, shaded picture, turning slowly. Used in the sign-in panel and the dashboard banners.
+- `CareOrbit`: a care emblem for brand-coloured panels. One icon in a glass disc with a heartbeat line, and small icon tiles turning on a dashed ring (they stay upright). The sign-in panel uses a heart, the patient banner a heart and the doctor banner a stethoscope, each with icons for what that person does here. The Earth stays on the home page only.
 - `WelcomeBanner`: the brand-coloured greeting at the top of the patient and doctor dashboards.
 - `PageGlow`: a wash of colour at the top of every portal page.
 
