@@ -1,0 +1,10 @@
+.next
+node_modules
+coverage
+playwright-report
+test-results
+contracts
+src/lib/api/schema.d.ts
+package-lock.json
+docs
+tests/e2e/.auth
