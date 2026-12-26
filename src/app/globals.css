@@ -1,0 +1,98 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Design tokens: see docs/DESIGN_SYSTEM.md. Contrast is measured there. */
+@theme {
+  --color-canvas: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f0eee8;
+  --color-border: #e0dcd3;
+  --color-border-strong: #7e8782;
+  --color-ink: #17211f;
+  --color-ink-secondary: #47524f;
+  --color-ink-tertiary: #66716d;
+
+  --color-primary: #0e5a52;
+  --color-primary-hover: #0b4a43;
+  --color-primary-tint: #e4f0ec;
+  --color-on-primary: #ffffff;
+
+  --color-success: #1d6b40;
+  --color-success-tint: #e6f2ea;
+  --color-warning: #8a4b08;
+  --color-warning-tint: #fbf0df;
+  --color-danger: #b42318;
+  --color-danger-hover: #962014;
+  --color-danger-tint: #fbe9e7;
+  --color-info: #1f5294;
+  --color-info-tint: #e8eff8;
+
+  /* Chart marks. The brand primary is too dark and too gray to read as a data
+     color; this teal passes the palette checks on the white surface. */
+  --color-chart-1: #2a9d8f;
+  --color-chart-grid: #ece9e2;
+
+  --font-sans: var(--font-plex-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, monospace;
+
+  --text-display: 1.875rem;
+  --text-display--line-height: 2.25rem;
+  --text-title-lg: 1.5rem;
+  --text-title-lg--line-height: 2rem;
+  --text-title: 1.25rem;
+  --text-title--line-height: 1.75rem;
+  --text-subtitle: 1rem;
+  --text-subtitle--line-height: 1.5rem;
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5rem;
+  --text-body-sm: 0.875rem;
+  --text-body-sm--line-height: 1.25rem;
+  --text-caption: 0.78125rem;
+  --text-caption--line-height: 1rem;
+
+  --radius-control: 6px;
+  --radius-card: 10px;
+
+  --shadow-float: 0 4px 16px rgb(23 33 31 / 0.08);
+  --shadow-overlay: 0 12px 32px rgb(23 33 31 / 0.12);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@layer base {
+  html {
+    /* Sticky headers and the mobile tab bar never hide a focused field (WCAG 2.4.11). */
+    scroll-padding-top: 5rem;
+    scroll-padding-bottom: 5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-canvas text-body text-ink antialiased;
+    font-feature-settings: "kern";
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-primary-tint);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
