@@ -112,13 +112,17 @@ export function HeroVisual() {
       aria-hidden
       className="relative mx-auto aspect-square w-full max-w-[340px] sm:max-w-[460px] lg:max-w-[540px]"
     >
-      <div className="absolute inset-[14%] rounded-full bg-primary/25 blur-3xl" />
+      <div className="absolute inset-[8%] rounded-full bg-[radial-gradient(closest-side,rgb(127_184_230/0.4),transparent)]" />
+      {/* A still picture of the Earth, the same size as the 3D one, shown
+          until it is ready and kept if WebGL is unavailable. */}
       <div
         className={cn(
-          "absolute inset-[22%] rounded-full bg-[radial-gradient(circle_at_32%_28%,#9fe0d4,#2a9d8f_45%,#0e5a52_85%)] shadow-[0_40px_80px_-20px_rgb(14_90_82/0.55)] transition-opacity duration-700",
+          "absolute inset-[20.5%] rounded-full bg-[url(/textures/earth-day.webp)] bg-[length:auto_118%] bg-[position:87.7%_30%] shadow-[0_0_40px_6px_rgb(127_184_230/0.45)] transition-opacity duration-700",
           ready && "opacity-0",
         )}
-      />
+      >
+        <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_34%_30%,transparent_35%,rgb(4_18_38/0.6)_80%)]" />
+      </div>
       {webGl ? (
         <SceneBoundary>
           <HeroScene
@@ -126,7 +130,9 @@ export function HeroVisual() {
             moving={!reduceMotion}
             onReady={() => setReady(true)}
             className={cn(
-              "!absolute inset-0 transition-opacity duration-1000",
+              // Larger than the box and see-through: nothing is cut off at
+              // an edge, and the page shows through around it.
+              "pointer-events-none !absolute -inset-[18%] !h-auto !w-auto transition-opacity duration-1000",
               ready ? "opacity-100" : "opacity-0",
             )}
           />
