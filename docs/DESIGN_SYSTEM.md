@@ -88,10 +88,17 @@ Headings stay modest: hierarchy comes from weight and space, not size. Numbers i
 - 150 ms for hover and press, 200 ms for menus and toasts, 250 ms for sheets and dialogs; `cubic-bezier(0.2, 0, 0, 1)` in, a faster ease out.
 - Movement explains a change of place (a sheet rises from where it was summoned, a step slides in its direction). Nothing loops except the live-call indicator and loading shimmer.
 - `prefers-reduced-motion`: transitions become fades or nothing; the shimmer stops.
+- **The home page is the exception.** It is the one place meant to impress, so it has more motion:
+  - The hero's 3D scene: a glossy orb with pills and a cross, built with three.js. It loads only after the page is interactive, draws frames only while on screen, and holds still under reduced motion. A static CSS orb shows first, and stays if WebGL is unavailable.
+  - Floating cards, drifting background shapes and a marquee of real specialties.
+  - Sections that rise in, and a product window that tilts upright as it scrolls into view. These use CSS scroll-driven animations, so they need no JavaScript; browsers without support simply show the content.
+  - Cards that lean towards a mouse pointer (not touch).
+  - Everything stops under `prefers-reduced-motion`. The portals keep the quiet rules above.
 
 ## 6. Iconography and imagery
 
 - Lucide, 1.75 px stroke, 16 px inline / 20 px in buttons and nav. Icons support labels; an icon-only button always has an accessible name and a tooltip.
+- Product imagery is real: screens of the app itself (in `public/images/product`), captured from a seeded test environment. Retake them when those screens change.
 - No stock photography of doctors and no illustrated mascots. People are shown as **initials avatars** (tinted by a stable hash of the id, from a set of six muted tints that all pass contrast).
 - Empty states use a single quiet line icon and a sentence, not an illustration.
 - The logo: a wordmark "Divish" in Plex Sans 600 with a mark of two offset arcs forming a "d" and a pulse; one colour (primary or ink), no gradient.
