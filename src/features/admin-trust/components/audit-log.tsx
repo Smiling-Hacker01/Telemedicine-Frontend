@@ -20,7 +20,7 @@ import {
 import { StatusBadge } from "@/components/shared/status-badge";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
-import { addDays, fullName, humanize } from "@/lib/format";
+import { addDays, fullName, humanize, titledDoctor } from "@/lib/format";
 import { dayEndIso, dayStartIso } from "@/lib/time-series";
 import { useSearchParamsState } from "@/lib/use-search-params-state";
 import { auditExportHref, useAuditLog, type AuditEntry } from "../api";
@@ -29,7 +29,9 @@ const MAX_EXPORT_DAYS = 366;
 
 function actor(e: AuditEntry): string {
   if (!e.user) return e.actorRole ? humanize(e.actorRole) : "System";
-  const name = fullName(e.user.profile, "");
+  const person = fullName(e.user.profile, "");
+  const name =
+    person && e.actorRole === "DOCTOR" ? titledDoctor(person) : person;
   return name ? `${name} (${e.user.email})` : e.user.email;
 }
 

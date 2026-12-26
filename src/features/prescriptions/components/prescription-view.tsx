@@ -1,6 +1,6 @@
 import { FileDown, ShieldCheck, ShieldAlert } from "lucide-react";
 import { DateTime } from "@/components/shared/date-time";
-import { bareName } from "@/lib/format";
+import { titledDoctor } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TD, TH, THead, TR } from "@/components/ui/table";
@@ -17,7 +17,7 @@ export function PrescriptionView({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-1">
           <p className="text-body-sm text-ink-secondary">
-            Dr {bareName(p.doctorName)} ·{" "}
+            {titledDoctor(p.doctorName)} ·{" "}
             <DateTime value={p.createdAt} style="date" />
           </p>
           <div className="flex flex-wrap items-center gap-2">

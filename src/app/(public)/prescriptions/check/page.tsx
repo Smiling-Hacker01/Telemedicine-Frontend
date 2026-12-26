@@ -1,9 +1,10 @@
 import { ShieldAlert, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { PrescriptionCheckForm } from "@/features/prescriptions";
 import { verifyPrescription } from "@/features/prescriptions/server";
-import { DEFAULT_TIME_ZONE, formatDate } from "@/lib/format";
+import { DEFAULT_TIME_ZONE, formatDate, titledDoctor } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Check a prescription",
@@ -24,15 +25,11 @@ export default async function CheckPage({
   const result = asked ? await verifyPrescription(id, digest) : null;
   return (
     <div className="mx-auto flex max-w-[720px] flex-col gap-6 px-4 py-10 sm:px-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title-lg font-semibold text-ink">
-          Check a prescription
-        </h1>
-        <p className="text-body text-ink-secondary">
-          Pharmacists and patients can confirm that a prescription was issued by
-          a Divish doctor and hasn&apos;t been changed.
-        </p>
-      </div>
+      <PageHeader
+        title="Check a prescription"
+        description="Pharmacists and patients can confirm that a prescription was issued by a Divish doctor and hasn't been changed."
+        className="mb-0"
+      />
       <PrescriptionCheckForm />
       {asked ? (
         <Card role="status">
@@ -48,7 +45,10 @@ export default async function CheckPage({
                     Genuine prescription
                   </p>
                   <p className="text-body text-ink">
-                    Issued by {result.doctorName}
+                    Issued by{" "}
+                    {result.doctorName
+                      ? titledDoctor(result.doctorName)
+                      : "a doctor"}
                     {result.issuedAt
                       ? ` on ${formatDate(result.issuedAt, "date", DEFAULT_TIME_ZONE)}`
                       : ""}

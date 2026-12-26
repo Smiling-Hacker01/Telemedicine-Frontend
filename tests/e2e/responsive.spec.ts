@@ -20,6 +20,8 @@ test.describe("responsive", () => {
     test(`${area.who ?? "visitor"} pages fit every width`, async ({
       browser,
     }) => {
+      // Eighteen page loads in one test, the 3D home page among them.
+      test.slow();
       const context = await browser.newContext(
         area.who ? { storageState: storageFor(area.who) } : {},
       );

@@ -3,7 +3,7 @@
 import { ChevronRight, FileText } from "lucide-react";
 import Link from "next/link";
 import { DateTime } from "@/components/shared/date-time";
-import { bareName } from "@/lib/format";
+import { titledDoctor } from "@/lib/format";
 import { Pagination } from "@/components/shared/pagination";
 import {
   EmptyState,
@@ -47,7 +47,7 @@ export function MyPrescriptions() {
                       {e.prescription?.diagnosis ?? "Prescription"}
                     </span>
                     <span className="text-body-sm text-ink-secondary">
-                      Dr {bareName(e.doctorName)} ·{" "}
+                      {titledDoctor(e.doctorName)} ·{" "}
                       <DateTime value={e.createdAt} style="date" />
                     </span>
                   </div>
