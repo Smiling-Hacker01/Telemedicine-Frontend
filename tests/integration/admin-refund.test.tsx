@@ -12,7 +12,7 @@ const server = startMockServer();
 const payment = (over: Record<string, unknown> = {}) => ({
   paymentId: "pay-1",
   consultationId: "c-1",
-  bookingReference: "AMR-20261226-AW74B5H2",
+  bookingReference: "DVT-20261226-AW74B5H2",
   consultationStatus: "SCHEDULED",
   scheduledStartTime: "2026-12-27T04:30:00.000Z",
   createdAt: "2026-12-26T14:25:00.000Z",
@@ -38,7 +38,7 @@ const page = (items: unknown[]) =>
 async function openRefund(events: ReturnType<typeof renderApp>["events"]) {
   // The table and the phone list both render here (CSS hides one in a browser).
   const [actions] = await screen.findAllByRole("button", {
-    name: /Actions for AMR-20261226-AW74B5H2/,
+    name: /Actions for DVT-20261226-AW74B5H2/,
   });
   await events.click(actions!);
   await events.click(await screen.findByRole("menuitem", { name: "Refund" }));
@@ -175,7 +175,7 @@ describe("admin refund", () => {
     );
     renderApp(<PaymentsList />);
     expect(
-      await screen.findAllByText("AMR-20261226-AW74B5H2"),
+      await screen.findAllByText("DVT-20261226-AW74B5H2"),
     ).not.toHaveLength(0);
     expect(screen.queryByRole("button", { name: /Actions for/ })).toBeNull();
   });
