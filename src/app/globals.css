@@ -194,16 +194,40 @@
   }
 }
 
-/* The flat globe turns from west to east, as the Earth does: one full map
-   width (173.5% at the size Globe2D draws it). */
-@keyframes globe {
+/* The care emblem's ring turns; its heartbeat line draws, rests, then fades.
+   Under reduced motion both end where they started: ring still, line drawn. */
+@keyframes orbit {
   to {
-    background-position: -85.8% 30%;
+    transform: rotate(360deg);
   }
 }
 
-@utility animate-globe {
-  animation: globe 80s linear infinite;
+@utility animate-orbit {
+  animation: orbit 48s linear infinite;
+}
+
+@keyframes ecg {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  45%,
+  80% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  95% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@utility animate-ecg {
+  animation: ecg 4.5s var(--ease-standard) infinite;
 }
 
 /* The phone mockup scrolls through a tall page and back. */

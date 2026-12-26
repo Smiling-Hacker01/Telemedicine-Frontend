@@ -1,8 +1,25 @@
-import { BadgeCheck, FileCheck2, LockKeyhole } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarCheck,
+  FileCheck2,
+  HeartPulse,
+  LockKeyhole,
+  Stethoscope,
+  Video,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Backdrop, Globe2D } from "@/components/shared/decor";
+import { Backdrop, CareOrbit } from "@/components/shared/decor";
 import { Logo } from "@/components/shared/logo";
+
+const ORBIT = [
+  Video,
+  BadgeCheck,
+  Stethoscope,
+  CalendarCheck,
+  FileCheck2,
+  LockKeyhole,
+];
 
 const POINTS = [
   {
@@ -28,17 +45,11 @@ export function AuthShell({ children }: { children: ReactNode }) {
         <Link href="/" className="w-fit rounded-control">
           <Logo inverted />
         </Link>
-        <div aria-hidden className="relative mx-auto my-6 w-full max-w-[300px]">
-          <Globe2D spinning className="mx-auto w-52" />
-          <span className="absolute top-2 -left-2 flex animate-bob items-center gap-2 rounded-xl bg-surface/90 px-3 py-2 text-caption font-medium text-ink shadow-overlay backdrop-blur">
-            <BadgeCheck className="size-4 text-success" />
-            Verified doctor
-          </span>
-          <span className="absolute -right-2 bottom-4 flex animate-bob items-center gap-2 rounded-xl bg-surface/90 px-3 py-2 text-caption font-medium text-ink shadow-overlay backdrop-blur [animation-delay:-3s]">
-            <FileCheck2 className="size-4 text-warning" />
-            Signed prescription
-          </span>
-        </div>
+        <CareOrbit
+          icon={HeartPulse}
+          satellites={ORBIT}
+          className="mx-auto my-4 w-72 xl:w-80"
+        />
         <div className="flex max-w-md flex-col gap-8">
           <p className="text-title-lg font-semibold">
             Consult a qualified doctor without the waiting room.

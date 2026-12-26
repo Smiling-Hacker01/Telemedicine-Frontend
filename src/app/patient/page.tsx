@@ -1,4 +1,12 @@
 import type { Metadata } from "next";
+import {
+  BadgeCheck,
+  CalendarCheck,
+  FileCheck2,
+  HeartPulse,
+  Pill,
+  Video,
+} from "lucide-react";
 import Link from "next/link";
 import { WelcomeBanner } from "@/components/shared/decor";
 import { Notice } from "@/components/shared/states";
@@ -7,6 +15,11 @@ import { PatientAgenda } from "@/features/appointments";
 import { requireUser } from "@/lib/session/server";
 
 export const metadata: Metadata = { title: "Home" };
+
+const EMBLEM = {
+  icon: HeartPulse,
+  satellites: [Video, CalendarCheck, FileCheck2, Pill, BadgeCheck],
+} as const;
 
 export default async function PatientHome({
   searchParams,
@@ -23,6 +36,7 @@ export default async function PatientHome({
           user.profile?.firstName ? `Hello, ${user.profile.firstName}` : "Hello"
         }
         description="Your appointments and prescriptions, in one place."
+        emblem={EMBLEM}
         actions={
           <>
             <Button asChild variant="inverse" size="lg">

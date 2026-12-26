@@ -1,4 +1,12 @@
 import type { Metadata } from "next";
+import {
+  CalendarClock,
+  FileSignature,
+  Stethoscope,
+  Users,
+  Video,
+  Wallet,
+} from "lucide-react";
 import Link from "next/link";
 import { WelcomeBanner } from "@/components/shared/decor";
 import { Notice } from "@/components/shared/states";
@@ -9,6 +17,11 @@ import { titledDoctor } from "@/lib/format";
 import { requireUser } from "@/lib/session/server";
 
 export const metadata: Metadata = { title: "Today" };
+
+const EMBLEM = {
+  icon: Stethoscope,
+  satellites: [CalendarClock, Video, FileSignature, Users, Wallet],
+} as const;
 
 export default async function DoctorHome({
   searchParams,
@@ -24,6 +37,7 @@ export default async function DoctorHome({
         eyebrow={`Welcome, ${titledDoctor([user.profile?.firstName, user.profile?.lastName].filter(Boolean).join(" "))}`}
         title="Today"
         description="Your consultations, and what comes next."
+        emblem={EMBLEM}
         actions={
           doctor ? (
             <>

@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
@@ -41,47 +42,86 @@ export function Backdrop({
 }
 
 /**
- * The Earth as a flat picture (NASA Blue Marble, public domain), shaded to
- * look round. `spinning` turns it slowly.
+ * A care emblem: one icon in a glass disc with a heartbeat line through it,
+ * and smaller icons circling on a dashed ring (they stay upright as it
+ * turns). For the brand-coloured panels; still under reduced motion.
  */
-export function Globe2D({
-  spinning = false,
+export function CareOrbit({
+  icon: Icon,
+  satellites,
   className,
 }: {
-  spinning?: boolean;
+  icon: LucideIcon;
+  /** Up to six, spaced evenly round the ring. */
+  satellites: readonly LucideIcon[];
   className?: string;
 }) {
   return (
     <div
       aria-hidden
-      className={cn("relative aspect-square rounded-full", className)}
+      className={cn("@container relative aspect-square", className)}
     >
-      <div className="absolute -inset-[18%] rounded-full bg-[radial-gradient(closest-side,rgb(127_184_230/0.45),transparent)]" />
-      <div
-        className={cn(
-          "absolute inset-0 overflow-hidden rounded-full bg-[url(/textures/earth-day.webp)] bg-[length:auto_118%] bg-[position:87.7%_30%] shadow-[0_0_30px_4px_rgb(127_184_230/0.5)]",
-          spinning && "animate-globe",
-        )}
-      >
-        <div className="absolute inset-0 rounded-full bg-[radial-gradient(circle_at_34%_30%,rgb(255_255_255/0.18),transparent_30%,transparent_45%,rgb(4_18_38/0.62)_82%)]" />
-        <div className="absolute inset-0 rounded-full shadow-[inset_0_0_18px_4px_rgb(160_210_255/0.55)]" />
+      <div className="absolute inset-[6%] rounded-full bg-[radial-gradient(closest-side,rgb(255_255_255/0.14),transparent)]" />
+      <div className="absolute inset-[12%] animate-orbit rounded-full border border-dashed border-white/25" />
+      <div className="absolute inset-[27%] rounded-full border border-white/15" />
+
+      <div className="absolute inset-0 animate-orbit">
+        {satellites.map((Sat, i) => {
+          const angle = (360 / satellites.length) * i;
+          return (
+            <div
+              key={i}
+              className="absolute top-1/2 left-1/2"
+              style={{
+                transform: `translate(-50%, -50%) rotate(${angle}deg) translateY(-38cqw) rotate(-${angle}deg)`,
+              }}
+            >
+              <span className="flex size-[17cqw] animate-orbit items-center justify-center rounded-[28%] bg-white text-primary shadow-[0_8px_20px_-6px_rgb(0_0_0/0.35)] [animation-direction:reverse]">
+                <Sat className="size-[8.5cqw]" strokeWidth={1.75} />
+              </span>
+            </div>
+          );
+        })}
       </div>
+
+      <div className="absolute inset-[30%] flex items-center justify-center rounded-full bg-white/12 ring-1 ring-white/25 backdrop-blur-sm">
+        <span className="absolute inset-0 animate-pulse-ring rounded-full border border-white/40" />
+        <span className="absolute inset-0 animate-pulse-ring rounded-full border border-white/30 [animation-delay:-1.4s]" />
+        <span className="relative flex size-[60%] items-center justify-center rounded-full bg-white text-primary shadow-[0_10px_30px_-8px_rgb(0_0_0/0.4)]">
+          <Icon className="size-[48%]" strokeWidth={1.75} />
+        </span>
+      </div>
+
+      <svg
+        viewBox="0 0 200 40"
+        className="absolute top-1/2 left-[4%] w-[92%] -translate-y-1/2 overflow-visible"
+        fill="none"
+      >
+        <path
+          d="M0 20 H62 L70 8 L78 32 L84 20 H116 L124 4 L132 36 L138 20 H200"
+          pathLength={100}
+          className="animate-ecg [mask-image:linear-gradient(to_right,transparent,black_20%,black_80%,transparent)] stroke-white/55 [stroke-width:1.5] [stroke-dasharray:100] [stroke-linecap:round] [stroke-linejoin:round]"
+        />
+      </svg>
     </div>
   );
 }
 
-/** A dashboard's greeting: the brand colour, a spinning globe and the main actions. */
+/** A dashboard's greeting: the brand colour, a care emblem and the main actions. */
 export function WelcomeBanner({
   eyebrow,
   title,
   description,
   actions,
+  emblem,
   className,
 }: {
   eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
+  /** The emblem's centre icon and the icons circling it. */
+  emblem: { icon: LucideIcon; satellites: readonly LucideIcon[] };
   className?: string;
 }) {
   return (
@@ -109,7 +149,11 @@ export function WelcomeBanner({
             <div className="mt-2 flex flex-wrap gap-2">{actions}</div>
           ) : null}
         </div>
-        <Globe2D spinning className="hidden w-40 shrink-0 sm:block lg:w-48" />
+        <CareOrbit
+          icon={emblem.icon}
+          satellites={emblem.satellites}
+          className="-my-6 hidden w-48 shrink-0 sm:block lg:w-56"
+        />
       </div>
     </section>
   );
