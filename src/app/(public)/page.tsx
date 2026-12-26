@@ -84,8 +84,8 @@ export default async function HomePage() {
       {/* Hero */}
       <section className="relative isolate overflow-hidden border-b border-border bg-canvas">
         <div aria-hidden className="absolute inset-0 -z-10">
-          <div className="absolute -top-40 -left-32 size-[520px] animate-drift rounded-full bg-primary-tint blur-3xl" />
-          <div className="absolute top-20 -right-40 size-[460px] animate-drift rounded-full bg-[#f6e3c2]/70 blur-3xl [animation-delay:-6s]" />
+          <div className="absolute -top-56 -left-48 size-[720px] animate-drift rounded-full bg-[radial-gradient(closest-side,var(--color-primary-tint),transparent)]" />
+          <div className="absolute top-0 -right-56 size-[640px] animate-drift rounded-full bg-[radial-gradient(closest-side,rgb(246_227_194/0.75),transparent)] [animation-delay:-6s]" />
           <div className="absolute inset-0 bg-[radial-gradient(rgb(14_90_82/0.12)_1px,transparent_1px)] [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_75%)] bg-[size:22px_22px]" />
         </div>
         <div className="mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-10 px-4 pt-12 pb-16 sm:px-6 lg:grid-cols-[1.05fr_1fr] lg:pt-16 lg:pb-24">
@@ -347,8 +347,8 @@ export default async function HomePage() {
       <section className="px-4 py-20 sm:px-6" aria-labelledby="for-doctors">
         <div className="relative isolate mx-auto grid max-w-[1120px] grid-cols-1 items-center gap-10 overflow-hidden rounded-[28px] bg-primary px-6 py-12 sm:px-12 lg:grid-cols-[1fr_1.15fr] lg:py-16">
           <div aria-hidden className="absolute inset-0 -z-10">
-            <div className="absolute -bottom-32 -left-24 size-96 animate-drift rounded-full bg-[#2a9d8f]/50 blur-3xl" />
-            <div className="absolute -top-24 right-10 size-80 animate-drift rounded-full bg-[#e9b872]/25 blur-3xl [animation-delay:-8s]" />
+            <div className="absolute -bottom-40 -left-32 size-[28rem] animate-drift rounded-full bg-[radial-gradient(closest-side,rgb(42_157_143/0.55),transparent)]" />
+            <div className="absolute -top-32 right-0 size-[24rem] animate-drift rounded-full bg-[radial-gradient(closest-side,rgb(233_184_114/0.3),transparent)] [animation-delay:-8s]" />
             <div className="absolute inset-0 bg-[radial-gradient(rgb(255_255_255/0.08)_1px,transparent_1px)] bg-[size:20px_20px]" />
           </div>
           <div className="flex min-w-0 flex-col gap-5 text-on-primary">

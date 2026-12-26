@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { PageGlow } from "@/components/shared/decor";
 import { Logo } from "@/components/shared/logo";
 import { patientAccountNav, patientNav } from "@/config/navigation";
 import { NotificationBell } from "@/features/notifications";
@@ -18,6 +19,7 @@ export function PatientShell({
 }) {
   return (
     <div className="flex min-h-dvh flex-col">
+      <PageGlow />
       <header className="sticky top-0 z-30 border-b border-border bg-surface/95 backdrop-blur supports-[backdrop-filter]:bg-surface/85">
         <div className="mx-auto flex h-16 max-w-[1120px] items-center gap-6 px-4 sm:px-6">
           <Link href="/patient" className="rounded-control">

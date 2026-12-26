@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PageHeader } from "@/components/shared/page-header";
 import {
   DoctorResults,
   parseFilters,
@@ -27,12 +28,11 @@ export default async function DoctorsPage({
   ]);
   return (
     <div className="mx-auto flex max-w-[1120px] flex-col gap-6 px-4 py-8 sm:px-6">
-      <div className="flex flex-col gap-1">
-        <h1 className="text-title-lg font-semibold text-ink">Find a doctor</h1>
-        <p className="text-body text-ink-secondary">
-          Consult online by video, voice or chat.
-        </p>
-      </div>
+      <PageHeader
+        title="Find a doctor"
+        description="Consult online by video, voice or chat. Verified doctors carry a badge."
+        className="mb-0"
+      />
       <SearchFiltersBar
         key={JSON.stringify(filters)}
         filters={filters}

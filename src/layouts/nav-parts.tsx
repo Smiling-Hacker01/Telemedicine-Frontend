@@ -41,7 +41,9 @@ export function NavLink({
         variant === "rail" && "h-10 px-3",
         variant === "top" && "h-10 px-3",
         active
-          ? "bg-primary-tint text-primary"
+          ? variant === "rail"
+            ? "bg-[linear-gradient(90deg,var(--color-primary-tint),transparent)] text-primary shadow-[inset_3px_0_0_var(--color-primary)]"
+            : "bg-primary-tint text-primary"
           : "text-ink-secondary hover:bg-surface-muted hover:text-ink",
       )}
     >

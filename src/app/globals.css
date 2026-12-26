@@ -51,7 +51,7 @@
   --text-caption--line-height: 1rem;
 
   --radius-control: 6px;
-  --radius-card: 10px;
+  --radius-card: 14px;
 
   --shadow-float: 0 4px 16px rgb(23 33 31 / 0.08);
   --shadow-overlay: 0 12px 32px rgb(23 33 31 / 0.12);
@@ -192,4 +192,16 @@
       animation-range: entry 0% cover 40%;
     }
   }
+}
+
+/* The flat globe turns from west to east, as the Earth does: one full map
+   width (173.5% at the size Globe2D draws it). */
+@keyframes globe {
+  to {
+    background-position: -85.8% 30%;
+  }
+}
+
+@utility animate-globe {
+  animation: globe 80s linear infinite;
 }
