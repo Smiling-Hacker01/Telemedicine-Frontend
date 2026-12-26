@@ -98,10 +98,12 @@ export async function expectNoSidewaysScroll(page: Page): Promise<void> {
       document.documentElement.scrollWidth - window.innerWidth;
     if (pageOverflow > 0)
       out.push(`page scrolls sideways by ${pageOverflow}px`);
-    const scrolls = (el: Element | null): boolean => {
+    // Inside a box that scrolls or clips sideways, wide content can't push
+    // the page; the box itself is still checked.
+    const contained = (el: Element | null): boolean => {
       for (let e = el; e && e !== document.body; e = e.parentElement) {
         const o = getComputedStyle(e).overflowX;
-        if (o === "auto" || o === "scroll") return true;
+        if (o !== "visible") return true;
       }
       return false;
     };
@@ -110,7 +112,7 @@ export async function expectNoSidewaysScroll(page: Page): Promise<void> {
       if (r.width === 0 || r.height === 0 || r.right <= width + 1) continue;
       if (
         getComputedStyle(el).position === "fixed" ||
-        scrolls(el.parentElement)
+        contained(el.parentElement)
       )
         continue;
       out.push(

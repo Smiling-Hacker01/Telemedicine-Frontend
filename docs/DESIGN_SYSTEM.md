@@ -88,10 +88,30 @@ Headings stay modest: hierarchy comes from weight and space, not size. Numbers i
 - 150 ms for hover and press, 200 ms for menus and toasts, 250 ms for sheets and dialogs; `cubic-bezier(0.2, 0, 0, 1)` in, a faster ease out.
 - Movement explains a change of place (a sheet rises from where it was summoned, a step slides in its direction). Nothing loops except the live-call indicator and loading shimmer.
 - `prefers-reduced-motion`: transitions become fades or nothing; the shimmer stops.
+- **The home page is the exception.** It is the one place meant to impress, so it has more motion:
+  - The hero's 3D scene: the Earth, tilted 23.4° and turning slowly with India in view first, with an atmosphere glow, and pills and a cross floating round it. It is built with three.js, loads only after the page is interactive, draws frames only while on screen, and holds still under reduced motion. The canvas is larger than its box and see-through, so nothing is cut off at an edge. A flat picture of the Earth shows first, and stays if WebGL is unavailable.
+  - Floating cards, drifting background shapes and a marquee of real specialties.
+  - Sections that rise in, and a product window that tilts upright as it scrolls into view. These use CSS scroll-driven animations, so they need no JavaScript; browsers without support simply show the content.
+  - Cards that lean towards a mouse pointer (not touch).
+  - Everything stops under `prefers-reduced-motion`. The portals keep the quiet rules above.
+
+### 5.1 Decoration on every page
+
+`components/shared/decor.tsx` holds the pieces that carry the home page's look to the rest of the app, in 2D:
+
+- `Backdrop`: soft colour and a dot grid behind a section. Light for page headers, brand for dark panels.
+- `CareOrbit`: a care emblem for brand-coloured panels. One icon in a glass disc with a heartbeat line, and small icon tiles turning on a dashed ring (they stay upright). The sign-in panel uses a heart, the patient banner a heart and the doctor banner a stethoscope, each with icons for what that person does here. The Earth stays on the home page only.
+- `WelcomeBanner`: the brand-coloured greeting at the top of the patient and doctor dashboards.
+- `PageGlow`: a wash of colour at the top of every portal page.
+
+Every `PageHeader` is a banner on a light `Backdrop`. Soft shapes are radial gradients, never `blur()` filters: they look the same and cost far less to draw, which matters on low-end phones.
 
 ## 6. Iconography and imagery
 
 - Lucide, 1.75 px stroke, 16 px inline / 20 px in buttons and nav. Icons support labels; an icon-only button always has an accessible name and a tooltip.
+- The Earth texture is NASA's Blue Marble Next Generation with topography and bathymetry (public domain, via Wikimedia Commons), in `public/textures`. `earth-roughness.png` is derived from it so oceans shine and land doesn't.
+- The home page's phone is an iPhone 15 drawn in CSS (`features/landing/components/iphone-frame.tsx`). Its screens are the app's own mobile pages captured at 393 points wide (the screen below the status bar is 393 × 798); a tall page scrolls slowly and back.
+- Product imagery is real: screens of the app itself (in `public/images/product`), captured from a seeded test environment. Retake them when those screens change.
 - No stock photography of doctors and no illustrated mascots. People are shown as **initials avatars** (tinted by a stable hash of the id, from a set of six muted tints that all pass contrast).
 - Empty states use a single quiet line icon and a sentence, not an illustration.
 - The logo: a wordmark "Divish" in Plex Sans 600 with a mark of two offset arcs forming a "d" and a pulse; one colour (primary or ink), no gradient.

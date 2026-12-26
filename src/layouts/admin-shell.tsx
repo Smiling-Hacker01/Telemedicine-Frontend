@@ -4,6 +4,7 @@ import { Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
+import { PageGlow } from "@/components/shared/decor";
 import { Logo } from "@/components/shared/logo";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -68,6 +69,7 @@ export function AdminShell({
   useEffect(() => setOpen(false), [pathname]);
   return (
     <div className="flex min-h-dvh text-body-sm">
+      <PageGlow />
       <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col overflow-y-auto border-r border-border bg-surface lg:flex">
         <div className="flex h-14 items-center px-4">
           <Link

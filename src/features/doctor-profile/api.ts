@@ -37,8 +37,10 @@ export function useOwnDoctorProfile() {
           await unwrapData(browserApi().GET("/api/v1/doctors/me/profile"))
         ).doctor;
       } catch (error) {
-        // The API answers 404 (NOT_FOUND) before the doctor creates a profile.
-        if (isApiError(error) && error.status === 404) return null;
+        // The API says so by code before the doctor creates a profile; any
+        // other 404 is a real error.
+        if (isApiError(error) && error.errorCode === "DOCTOR_PROFILE_REQUIRED")
+          return null;
         throw error;
       }
     },

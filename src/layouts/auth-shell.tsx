@@ -1,7 +1,25 @@
-import { BadgeCheck, FileCheck2, LockKeyhole } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarCheck,
+  FileCheck2,
+  HeartPulse,
+  LockKeyhole,
+  Stethoscope,
+  Video,
+} from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Backdrop, CareOrbit } from "@/components/shared/decor";
 import { Logo } from "@/components/shared/logo";
+
+const ORBIT = [
+  Video,
+  BadgeCheck,
+  Stethoscope,
+  CalendarCheck,
+  FileCheck2,
+  LockKeyhole,
+];
 
 const POINTS = [
   {
@@ -22,10 +40,16 @@ const POINTS = [
 export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <aside className="hidden flex-col justify-between bg-primary p-12 text-white lg:flex">
+      <aside className="relative isolate hidden flex-col justify-between overflow-hidden bg-primary p-12 text-white lg:flex">
+        <Backdrop tone="brand" />
         <Link href="/" className="w-fit rounded-control">
           <Logo inverted />
         </Link>
+        <CareOrbit
+          icon={HeartPulse}
+          satellites={ORBIT}
+          className="mx-auto my-4 w-72 xl:w-80"
+        />
         <div className="flex max-w-md flex-col gap-8">
           <p className="text-title-lg font-semibold">
             Consult a qualified doctor without the waiting room.
@@ -33,7 +57,9 @@ export function AuthShell({ children }: { children: ReactNode }) {
           <ul className="flex flex-col gap-5">
             {POINTS.map(({ icon: Icon, text }) => (
               <li key={text} className="flex gap-3 text-body text-white/90">
-                <Icon className="mt-0.5 size-5 shrink-0" aria-hidden />
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-white/12">
+                  <Icon className="size-[18px]" aria-hidden />
+                </span>
                 {text}
               </li>
             ))}
@@ -43,7 +69,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
           For emergencies, call 112 or go to the nearest hospital.
         </p>
       </aside>
-      <div className="flex flex-col">
+      <div className="relative isolate flex flex-col overflow-hidden">
+        <Backdrop />
         <header className="flex h-16 items-center px-5 lg:hidden">
           <Link href="/" className="rounded-control">
             <Logo />
@@ -71,7 +98,7 @@ export function AuthPage({
   children: ReactNode;
 }) {
   return (
-    <div className="flex w-full max-w-md flex-col gap-6">
+    <div className="flex w-full max-w-md flex-col gap-6 sm:rounded-[20px] sm:border sm:border-border sm:bg-surface sm:p-8 sm:shadow-overlay">
       <div className="flex flex-col gap-1.5">
         <h1 className="text-title-lg font-semibold text-ink">{title}</h1>
         {description ? (

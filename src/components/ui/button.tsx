@@ -16,6 +16,10 @@ export const buttonVariants = cva(
         danger: "bg-danger text-white hover:bg-danger-hover",
         "danger-ghost": "text-danger hover:bg-danger-tint",
         link: "h-auto px-0 text-primary underline-offset-4 hover:underline",
+        /** On the brand colour (banners). */
+        inverse: "bg-surface text-primary hover:bg-primary-tint",
+        "inverse-outline":
+          "border border-white/40 text-white hover:bg-white/10",
       },
       size: {
         sm: "h-9 px-3 text-body-sm",
