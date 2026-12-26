@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { isActive, type NavItem } from "@/config/navigation";
 import { useSignOut } from "@/features/auth";
-import { fullName } from "@/lib/format";
+import { fullName, titledDoctor } from "@/lib/format";
 import type { SessionUser } from "@/lib/session/types";
 import { cn } from "@/lib/utils";
 
@@ -102,7 +102,13 @@ export function AccountMenu({
   links: NavItem[];
 }) {
   const signOut = useSignOut();
-  const name = fullName(user.profile, user.email);
+  // Doctors are titled once, whether or not the stored first name already says "Dr".
+  const person = fullName(user.profile, "");
+  const name = !person
+    ? user.email
+    : user.role === "DOCTOR"
+      ? titledDoctor(person)
+      : person;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex items-center gap-2 rounded-control p-1 hover:bg-surface-muted">
@@ -112,9 +118,7 @@ export function AccountMenu({
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-64">
         <DropdownMenuLabel className="flex flex-col gap-0.5">
-          <span className="text-body-sm font-semibold text-ink">
-            {user.role === "DOCTOR" ? `Dr ${name}` : name}
-          </span>
+          <span className="text-body-sm font-semibold text-ink">{name}</span>
           <span className="truncate font-normal">{user.email}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />

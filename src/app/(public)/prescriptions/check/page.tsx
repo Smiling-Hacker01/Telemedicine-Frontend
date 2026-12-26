@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Card, CardContent } from "@/components/ui/card";
 import { PrescriptionCheckForm } from "@/features/prescriptions";
 import { verifyPrescription } from "@/features/prescriptions/server";
-import { DEFAULT_TIME_ZONE, formatDate } from "@/lib/format";
+import { DEFAULT_TIME_ZONE, formatDate, titledDoctor } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Check a prescription",
@@ -45,7 +45,10 @@ export default async function CheckPage({
                     Genuine prescription
                   </p>
                   <p className="text-body text-ink">
-                    Issued by {result.doctorName}
+                    Issued by{" "}
+                    {result.doctorName
+                      ? titledDoctor(result.doctorName)
+                      : "a doctor"}
                     {result.issuedAt
                       ? ` on ${formatDate(result.issuedAt, "date", DEFAULT_TIME_ZONE)}`
                       : ""}
