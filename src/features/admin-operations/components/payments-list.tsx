@@ -59,28 +59,22 @@ const STATUSES = [
   "REFUNDED",
 ] as const;
 
-const paise = (v: string) => Math.round(Number(v) * 100);
+/** Refunds sent to the provider and not settled yet, as the API counts them. */
+export function refunding(p: Pick<AdminPayment, "funds">): number {
+  return Number(p.funds.refunding);
+}
 
-/** Refunds sent to the provider and not settled yet. */
-export function refunding(p: Pick<AdminPayment, "refunds">): number {
-  return (
-    p.refunds
-      .filter((r) => r.status === "PENDING")
-      .reduce((total, r) => total + paise(r.amount), 0) / 100
-  );
+/** Held back while a bank decides an open dispute. */
+export function disputed(p: Pick<AdminPayment, "funds">): number {
+  return Number(p.funds.disputed);
 }
 
 /**
- * What can still be refunded or disputed, paise-exact. Mirrors the API's
- * rule except for open disputes, which this record doesn't carry; the API
- * refuses those amounts with its own message.
+ * What can still be refunded or disputed. The API works it out with the
+ * rule its refund and dispute endpoints enforce, open disputes included.
  */
-export function remaining(
-  p: Pick<AdminPayment, "amount" | "refundedAmount" | "refunds">,
-): number {
-  const left =
-    paise(p.amount) - paise(p.refundedAmount) - Math.round(refunding(p) * 100);
-  return Math.max(0, left) / 100;
+export function remaining(p: Pick<AdminPayment, "funds">): number {
+  return Number(p.funds.available);
 }
 
 const amountField = z
@@ -193,7 +187,7 @@ function DisputeDialog({
   const schema = z.object({
     amount: amountField.refine(
       (v) => Number(v) <= remaining(payment),
-      `At most ${formatMoney(remaining(payment))}, the part not already refunded or being refunded.`,
+      `At most ${formatMoney(remaining(payment))}, the part not already refunded, being refunded or disputed.`,
     ),
     reason: z.string().trim().min(3, "At least 3 characters.").max(500),
     respondBy: z.string(),
@@ -360,6 +354,11 @@ const columns: Column<AdminPayment>[] = [
         {refunding(p) > 0 ? (
           <span className="text-caption text-warning tabular">
             {formatMoney(refunding(p))} refund in progress
+          </span>
+        ) : null}
+        {disputed(p) > 0 ? (
+          <span className="text-caption text-warning tabular">
+            {formatMoney(disputed(p))} held by a dispute
           </span>
         ) : null}
       </div>

@@ -47,12 +47,9 @@ export function SlotCalendar({
   return (
     <div className="flex flex-col gap-4">
       {!verified ? (
-        <Notice
-          tone="warning"
-          title="Times you add are saved, but stay hidden for now"
-        >
-          Patients see your open times, and they appear here, once your
-          registration is verified.{" "}
+        <Notice tone="warning" title="Patients can't book these times yet">
+          Your open times are listed below and saved. Patients can see and book
+          them once your registration is verified.{" "}
           <Link href="/doctor/profile" className="font-medium underline">
             Verify your registration
           </Link>
