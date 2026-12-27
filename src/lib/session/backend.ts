@@ -1,6 +1,7 @@
 import "server-only";
 import { headers as requestHeaders } from "next/headers";
 import { serverEnv } from "@/config/server-env";
+import { BACKEND_TIMEOUT_MS } from "./timeouts";
 
 /**
  * The browser's address, as the load balancer (or Next.js) recorded it, for
@@ -19,7 +20,12 @@ export async function backendFetch(
   path: string,
   init: RequestInit & { accessToken?: string; timeoutMs?: number } = {},
 ): Promise<Response> {
-  const { accessToken, timeoutMs = 15_000, headers, ...rest } = init;
+  const {
+    accessToken,
+    timeoutMs = BACKEND_TIMEOUT_MS,
+    headers,
+    ...rest
+  } = init;
   const h = new Headers(headers);
   if (accessToken) h.set("authorization", `Bearer ${accessToken}`);
   if (!h.has("accept")) h.set("accept", "application/json");

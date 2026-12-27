@@ -11,7 +11,7 @@ Plan limits change; check each provider's pricing page. Before real patients and
 
 **Why Upstash is required.** Vercel runs the app on many instances at once. The backend's refresh tokens are single use: if two instances send the same token, the backend takes the second as a stolen copy and ends the session. The app therefore shares each rotation through Upstash Redis: one instance rotates, the others wait for its result. The store sees only a hash of the token and an encrypted result (ADR-3 in [FRONTEND_ARCHITECTURE.md](FRONTEND_ARCHITECTURE.md)). On Vercel the app refuses to start without it.
 
-**The backend still sleeps.** Vercel keeps the web app awake, but Render's free backend sleeps after 15 minutes without requests and takes about a minute to wake. The first sign-in after a quiet spell is slow, or fails once and works on retry. To avoid that, see [Keeping the backend awake](#keeping-the-backend-awake).
+**The backend still sleeps.** Vercel keeps the web app awake, but Render's free backend sleeps after 15 minutes without requests and takes about a minute to wake. The web app waits up to 90 seconds for the backend, so the first request after a quiet spell is slow rather than failing. To avoid that, see [Keeping the backend awake](#keeping-the-backend-awake).
 
 ---
 
@@ -89,7 +89,7 @@ The cost: an always-awake service uses about 744 of the free 750 instance hours 
 | :--- | :--- |
 | Every page answers 500; the function log says `UPSTASH_REDIS_REST_URL … required on Vercel` | The Upstash variables are missing, or set for another environment than Production |
 | Signing in fails with "origin" or 403 on every form | `NEXT_PUBLIC_APP_URL` is not the address in the browser bar. Fix it and redeploy |
-| The first request after a while times out | The backend was asleep; retry, or keep it awake |
+| The first request after a while takes about a minute | The backend was asleep. Keep it awake (above) |
 | Users are signed out after about 15 minutes | Refresh rotation is not shared. Check the function log for `Shared refresh store unreachable` and the Upstash token |
 | Uploads fail in the browser | R2 CORS does not list the Vercel address, or `CSP_CONNECT_ORIGINS` lacks the R2 endpoint (the console names the blocked address) |
 | Chat does not connect | `NEXT_PUBLIC_WS_BASE_URL` is wrong, or the backend's `CORS_ORIGIN` does not include the Vercel address |
