@@ -1,0 +1,13 @@
+# Only what the image build needs is sent to Docker; local settings never are.
+.git
+.github
+node_modules
+.next
+out
+coverage
+playwright-report
+test-results
+docs
+*.tsbuildinfo
+.env
+.env.*
