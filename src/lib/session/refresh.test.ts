@@ -62,6 +62,63 @@ describe("rotateRefreshToken", () => {
     expect(await rotateRefreshToken("r1")).toEqual({ ok: true, tokens });
   });
 
+  it("shares one rotation between instances through Upstash", async () => {
+    // Two copies of the module stand in for two server instances: separate
+    // memory, one Redis.
+    const redis = new Map<string, string>();
+    let backendCalls = 0;
+    const fetchMock = vi.fn(
+      async (input: RequestInfo | URL, init?: RequestInit) => {
+        const url = String(input);
+        if (url.startsWith("https://redis.test")) {
+          const [cmd, key, value, ...rest] = JSON.parse(
+            String(init?.body),
+          ) as string[];
+          let result: unknown = null;
+          if (cmd === "GET") result = redis.get(key!) ?? null;
+          else if (cmd === "SET") {
+            if (rest.includes("NX") && redis.has(key!)) result = null;
+            else {
+              redis.set(key!, value!);
+              result = "OK";
+            }
+          } else if (cmd === "EVAL") {
+            // ["EVAL", script, "1", key, owner]
+            const [, , lockKey, owner] = JSON.parse(
+              String(init?.body),
+            ) as string[];
+            if (redis.get(lockKey!) === owner) redis.delete(lockKey!);
+            result = 1;
+          }
+          return new Response(JSON.stringify({ result }));
+        }
+        backendCalls++;
+        await new Promise((r) => setTimeout(r, 30));
+        return ok();
+      },
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubEnv("UPSTASH_REDIS_REST_URL", "https://redis.test");
+    vi.stubEnv("UPSTASH_REDIS_REST_TOKEN", "t");
+    try {
+      vi.resetModules();
+      const env = await import("@/config/server-env");
+      env.resetServerEnv();
+      const a = await import("./refresh");
+      vi.resetModules();
+      const b = await import("./refresh");
+      const results = await Promise.all([
+        a.rotateRefreshToken("r1"),
+        b.rotateRefreshToken("r1"),
+      ]);
+      expect(backendCalls).toBe(1);
+      for (const r of results) expect(r).toEqual({ ok: true, tokens });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.resetModules();
+    }
+  });
+
   it("treats a 5xx as unavailable", async () => {
     vi.stubGlobal(
       "fetch",
