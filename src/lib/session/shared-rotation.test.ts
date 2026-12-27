@@ -8,6 +8,7 @@ import {
   type RotateResult,
   type SharedStore,
 } from "./shared-rotation";
+import { BACKEND_TIMEOUT_MS, REFRESH_LOCK_MS } from "./timeouts";
 
 const tokens = {
   accessToken: "access-2",
@@ -65,6 +66,15 @@ describe("rotateShared", () => {
     backend.resolve(success);
     expect(await Promise.all([first, second])).toEqual([success, success]);
     expect(call).toHaveBeenCalledTimes(1);
+  });
+
+  it("holds the lock longer than the backend call may take", async () => {
+    const { store } = memoryStore();
+    const setIfAbsent = vi.spyOn(store, "setIfAbsent");
+    await rotateShared(store, "refresh-1", async () => success);
+    const ttl = setIfAbsent.mock.calls[0]?.[2] ?? 0;
+    expect(ttl).toBe(REFRESH_LOCK_MS);
+    expect(ttl).toBeGreaterThan(BACKEND_TIMEOUT_MS);
   });
 
   it("gives a later request the same pair without calling the backend again", async () => {

@@ -8,6 +8,7 @@ import {
   randomUUID,
 } from "node:crypto";
 import type { TokenPair } from "./cookies";
+import { REFRESH_LOCK_MS } from "./timeouts";
 
 /**
  * Refresh rotation shared by every instance of this app (ADR-3).
@@ -39,7 +40,7 @@ export interface SharedStore {
 export const RESULT_TTL_MS = 30_000;
 
 export interface SharedRotationOptions {
-  /** How long a lock outlives an instance that died holding it. Longer than the backend call's timeout (15 s). */
+  /** How long a lock outlives an instance that died holding it. Longer than the backend call's timeout. */
   lockMs?: number;
   /** How long a waiting request waits for another instance's result. */
   waitMs?: number;
@@ -133,8 +134,8 @@ export async function rotateShared(
   options: SharedRotationOptions = {},
 ): Promise<RotateResult> {
   const {
-    lockMs = 20_000,
-    waitMs = 20_000,
+    lockMs = REFRESH_LOCK_MS,
+    waitMs = REFRESH_LOCK_MS,
     sleep = defaultSleep,
     now = Date.now,
   } = options;
