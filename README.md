@@ -124,12 +124,32 @@ The details, folder layout, module rules and decisions are in [docs/FRONTEND_ARC
 
 ## Deployment
 
-The app is a standard Next.js server (`npm run build`, then `npm start` or the `.next/standalone` output behind a process manager). For production:
+The production setup runs this app in Docker next to the backend: the backend repository's `docker-compose.prod.yml` builds it from this repository's [Dockerfile](Dockerfile) and puts Caddy (HTTPS) in front. The step-by-step guide, from DNS to backups, is the backend's `docs/deployment.md`.
+
+To build the image on its own:
+
+```bash
+docker build \
+  --build-arg NEXT_PUBLIC_APP_URL=https://app.example.com \
+  --build-arg NEXT_PUBLIC_WS_BASE_URL=wss://api.example.com \
+  -t divish-web .
+docker run -p 3001:3001 \
+  -e API_BASE_URL=http://<backend>:3000 \
+  -e NEXT_PUBLIC_APP_URL=https://app.example.com \
+  -e NEXT_PUBLIC_WS_BASE_URL=wss://api.example.com \
+  -e CSP_CONNECT_ORIGINS="https://<bucket-endpoint> wss://live.example.com https://live.example.com" \
+  -e SESSION_COOKIE_SECURE=true \
+  divish-web
+```
+
+`NEXT_PUBLIC_` values are written into the browser code when the image is built, so changing one means building again. Without Docker, `npm run build` produces `.next/standalone`: copy `public` and `.next/static` into it and run `node server.js` there under a process manager.
+
+Whatever runs it:
 
 1. **Serve it over HTTPS** with `NEXT_PUBLIC_APP_URL=https://…` and `SESSION_COOKIE_SECURE=true`.
 2. **Point the backend at it.** The backend's `APP_PUBLIC_URL` must be this app's URL (email links), and its `CORS_ORIGIN` must include it (the chat socket handshake comes straight from browsers).
 3. **Set `CSP_CONNECT_ORIGINS`** to the public origins of file storage and LiveKit, and `NEXT_PUBLIC_WS_BASE_URL` to the backend's `wss://` URL.
-4. **Forward the client address.** The load balancer in front of this app must set `X-Forwarded-For`. The backend currently trusts that header from any caller (`trustProxy: true`). Restrict it to your proxies' addresses or hop count, or a client could choose its own address for rate limiting.
+4. **Forward the client address.** The load balancer in front of this app must set `X-Forwarded-For`. The backend currently trusts that header from any caller (`trustProxy: true`). Restrict it to your proxies' addresses or hop count, or a client could choose its own address for rate limiting. In the backend's `docker-compose.prod.yml` this holds: the API is reachable only through Caddy, which replaces any `X-Forwarded-For` a client sends, and through this app.
 5. **One instance, or sticky sessions.** The single-flight refresh is per process. With several instances, route each user to the same instance, or add a shared lock first (ADR-3 in the architecture doc).
 6. **Make the backend reachable from this server** at `API_BASE_URL`. A private network address is best; browsers never call it directly, except for the chat socket, file storage and LiveKit.
 
