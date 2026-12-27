@@ -141,7 +141,7 @@ The backend returns tokens in JSON and has single-use refresh tokens with reuse 
 
 ### 4.3 Direct connections (no session token involved)
 
-- **Uploads:** `POST /files/uploads` through the proxy returns a presigned URL; the browser `PUT`s the bytes to storage with progress; then `complete` through the proxy.
+- **Uploads:** `POST /files/uploads` through the proxy returns a presigned URL; the browser `PUT`s the bytes to storage with progress; then `complete` through the proxy. The URL's signature covers the content type and the exact size, so the request sends the file itself with the returned headers; the bucket's CORS rule must allow `PUT` and the `content-type` header from this app's origin.
 - **Calls:** the room token and LiveKit URL come through the proxy; the browser connects to LiveKit.
 - **Chat:** a one-time ticket through the proxy, then a WebSocket to `NEXT_PUBLIC_WS_BASE_URL/ws/consultations/:id?ticket=…`. On disconnect: new ticket, reconnect with backoff, then fetch messages `after` the last one received.
 - **Razorpay Checkout:** its script is loaded only on the payment page.
