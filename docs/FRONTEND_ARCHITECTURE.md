@@ -164,9 +164,10 @@ The backend returns tokens in JSON and has single-use refresh tokens with reuse 
 | `NEXT_PUBLIC_WS_BASE_URL` | browser | `ws://localhost:3000` | Chat sockets |
 | `NEXT_PUBLIC_APP_URL` | both | `http://localhost:3001` | Canonical links, `Origin` check |
 | `NEXT_PUBLIC_SMS_ENABLED` | browser | `false` | Show the SMS reminder option only when SMS is live |
+| `CSP_CONNECT_ORIGINS` | server | `http://localhost:9002 ws://localhost:7880` | Origins the browser may also connect to: file storage and LiveKit (space separated) |
 | `SESSION_COOKIE_SECURE` | server | `true` in production | `Secure` cookies (false only for local http) |
 
-All are validated at start-up (`config/env.ts`); a missing one fails fast. The backend's `APP_PUBLIC_URL` must point at this app (email links) and its `CORS_ORIGIN` must include it (for the chat socket handshake).
+All are validated (`config/env.ts`, `config/server-env.ts`); a missing one fails fast. `NEXT_PUBLIC_` values are inlined at build time, so the production image takes them as build arguments ([Dockerfile](../Dockerfile)). The backend's `APP_PUBLIC_URL` must point at this app (email links) and its `CORS_ORIGIN` must include it (for the chat socket handshake).
 
 ## 7. Testing
 
