@@ -10,7 +10,7 @@ Source: the backend repository (`Telemedicine-System-Backend`) at the commit tha
 
 - Fastify 5, TypeScript, PostgreSQL, Redis, a separate worker process for background jobs, LiveKit for calls, S3-compatible storage for files.
 - Every endpoint is under `/api/v1`. Health checks: `GET /healthz` (liveness), `GET /readyz` (database and Redis).
-- **117 API operations** in 20 areas (auth, patients, doctors, verification, availability, search, bookings, consultations, chat, attachments, intake, prescriptions, medicines, payments, invoices, earnings, reviews, notifications, files, admin). The full list with roles is in [API_INTEGRATION_MAP.md](API_INTEGRATION_MAP.md).
+- **119 API operations** in 20 areas (auth, patients, doctors, verification, availability, search, bookings, consultations, chat, attachments, intake, prescriptions, medicines, payments, invoices, earnings, reviews, notifications, files, admin). The full list with roles is in [API_INTEGRATION_MAP.md](API_INTEGRATION_MAP.md).
 - Real-time chat is a WebSocket at `/ws/consultations/:id?ticket=…` (not in the OpenAPI document).
 
 ### 1.2 Response contract

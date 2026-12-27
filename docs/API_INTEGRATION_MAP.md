@@ -1,6 +1,6 @@
 # API Integration Map
 
-Every backend endpoint, who may call it, and the screen that uses it. Generated from the backend's `docs/api/openapi.json` (117 operations); roles are taken from the backend's route guards, not guessed. Paths are relative to `/api/v1`. A `?` marks an optional field.
+Every backend endpoint, who may call it, and the screen that uses it. Generated from the backend's `docs/api/openapi.json` (119 operations, not counting the health and metrics endpoints); roles are taken from the backend's route guards, not guessed. Paths are relative to `/api/v1`. A `?` marks an optional field.
 
 ## How the frontend calls the API
 
@@ -115,6 +115,7 @@ Every backend endpoint, who may call it, and the screen that uses it. Generated 
 
 | Method | Path | Role | Screen | Query | Body | Success |
 |---|---|---|---|---|---|---|
+| GET | `/consultations/{id}/review` | Patient | Appointment details: the review, or "Write a review" |  |  | 200 review or null |
 | POST | `/consultations/{id}/review` | Patient | Appointment details: write a review |  | rating, comment? | 201 review |
 | PATCH | `/reviews/{id}` | Patient | My reviews; edit within 7 days |  | rating?, comment? | 200 review |
 | GET | `/reviews/mine` | Patient | My reviews; edit within 7 days | page?, limit? |  | 200 page of [MyReview] |
@@ -134,7 +135,8 @@ Every backend endpoint, who may call it, and the screen that uses it. Generated 
 
 | Method | Path | Role | Screen | Query | Body | Success |
 |---|---|---|---|---|---|---|
-| GET | `/availability/` | Public / Doctor | Doctor profile slot picker; doctor schedule | doctorId?, startDate?, endDate?, status?, tz?, page?, limit? |  | 200 page of [Slot] |
+| GET | `/availability/` | Public | Doctor profile slot picker (verified doctors only) | doctorId?, startDate?, endDate?, status?, tz?, page?, limit? |  | 200 page of [Slot] |
+| GET | `/availability/mine` | Doctor | Doctor schedule: the next two weeks, verified or not | startDate?, endDate?, status?, tz?, page?, limit? |  | 200 page of [Slot] |
 | POST | `/availability/` | Doctor | Doctor schedule: slots, bulk day, weekly templates |  | startTime, endTime | 201 slot |
 | POST | `/availability/bulk` | Doctor | Doctor schedule: slots, bulk day, weekly templates |  | date, startHour, endHour, slotDurationMinutes?, bufferMinutes?, timezone? | 201 created, reactivated, skipped, slots |
 | DELETE | `/availability/{id}` | Doctor | Doctor schedule: slots, bulk day, weekly templates |  |  | 200 slot |
