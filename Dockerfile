@@ -7,8 +7,9 @@
 #
 # NEXT_PUBLIC_ values are written into the browser code at build time, so
 # they are build arguments; changing one means building again. The server's
-# own settings (API_BASE_URL, CSP_CONNECT_ORIGINS, SESSION_COOKIE_SECURE and
-# the same NEXT_PUBLIC_ values) are given when the container starts.
+# own settings (API_BASE_URL, CSP_CONNECT_ORIGINS, SESSION_COOKIE_SECURE, the
+# Upstash pair when several instances run, and the same NEXT_PUBLIC_ values)
+# are given when the container starts.
 
 # Stage 1: dependencies
 FROM node:22-alpine AS deps
