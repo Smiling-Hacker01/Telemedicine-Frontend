@@ -9,6 +9,12 @@ vi.mock("next/navigation", () => import("../utils/navigation"));
 
 const server = startMockServer();
 
+/** Where the money is, as the API works it out for the record. */
+const funds = (
+  available: string,
+  { returned = "0.00", refunding = "0.00", disputed = "0.00" } = {},
+) => ({ returned, refunding, disputed, available });
+
 const payment = (over: Record<string, unknown> = {}) => ({
   paymentId: "pay-1",
   consultationId: "c-1",
@@ -29,6 +35,8 @@ const payment = (over: Record<string, unknown> = {}) => ({
   doctor: { id: "d-1", name: "Dr. Vaidya Sharma" },
   status: "SUCCESS",
   refunds: [],
+  disputes: [],
+  funds: funds("750.00"),
   ...over,
 });
 
@@ -75,6 +83,7 @@ describe("admin refund", () => {
                 requestedById: "a-1",
               },
             ],
+            funds: funds("650.00", { refunding: "100.00" }),
           }),
         ];
         return ok({ refund: { id: "r-1" } }, undefined);
@@ -102,7 +111,7 @@ describe("admin refund", () => {
     ).not.toHaveLength(0);
   });
 
-  it("refuses more than is left, counting refunds already in progress", async () => {
+  it("refuses more than the API says is left", async () => {
     const post = vi.fn();
     server.use(
       http.get(`${API}/admin/payments`, () =>
@@ -110,6 +119,7 @@ describe("admin refund", () => {
           payment({
             refundedAmount: "100.00",
             refunds: [{ amount: "150.00", status: "PENDING" }],
+            funds: funds("500.00", { returned: "100.00", refunding: "150.00" }),
           }),
         ]),
       ),
@@ -130,6 +140,20 @@ describe("admin refund", () => {
       await within(dialog).findByText("At most ₹500 is left to refund."),
     ).toBeInTheDocument();
     expect(post).not.toHaveBeenCalled();
+  });
+
+  it("counts an open dispute in what is left, and shows the held amount", async () => {
+    server.use(
+      http.get(`${API}/admin/payments`, () =>
+        page([payment({ funds: funds("550.00", { disputed: "200.00" }) })]),
+      ),
+    );
+    const { events } = renderApp(<PaymentsList />);
+    expect(
+      await screen.findAllByText("₹200 held by a dispute"),
+    ).not.toHaveLength(0);
+    const dialog = await openRefund(events);
+    expect(within(dialog).getByText(/₹550 left to refund/)).toBeInTheDocument();
   });
 
   it("requires a reason of at least 10 characters", async () => {

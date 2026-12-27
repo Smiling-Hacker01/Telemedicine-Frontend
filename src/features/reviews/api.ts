@@ -24,23 +24,18 @@ export function useMyReviews(page: number, limit = 20) {
   });
 }
 
-/** The patient's review of one consultation, if any (searched in their reviews). */
+/** The patient's review of one consultation, or null before they write one. */
 export function useReviewFor(consultationId: string, enabled: boolean) {
   return useQuery({
     queryKey: [...rootKeys.reviews, "for", consultationId],
-    queryFn: async () => {
-      for (let page = 1; page <= 20; page++) {
-        const { items, meta } = await listOf(
-          browserApi().GET("/api/v1/reviews/mine", {
-            params: { query: { page, limit: 50 } },
+    queryFn: async () =>
+      (
+        await unwrapData(
+          browserApi().GET("/api/v1/consultations/{id}/review", {
+            params: { path: { id: consultationId } },
           }),
-        );
-        const found = items.find((r) => r.consultationId === consultationId);
-        if (found) return found;
-        if (page >= meta.totalPages) break;
-      }
-      return null;
-    },
+        )
+      ).review,
     enabled,
   });
 }

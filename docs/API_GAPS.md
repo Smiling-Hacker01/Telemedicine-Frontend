@@ -1,15 +1,22 @@
 # API Gaps
 
-Places where the backend's current contract limits the frontend. None is faked in the UI; each entry says what the UI does today and what would remove the limit. The backend was not changed for any of them.
+Places where the backend's contract limits the frontend.
+
+**None remain.** Every gap found while building the frontend was fixed in the backend, and the UI's workarounds were removed:
+
+| Area | Was | Now |
+|---|---|---|
+| Bookings | References started with `AMR-`, the old name. | They start with `DVT-`. |
+| Doctor profile | `GET /doctors/me/profile` answered a generic `404 NOT_FOUND` before the doctor created a profile. | `404 DOCTOR_PROFILE_REQUIRED`, as on every other doctor-only route. |
+| Admin overview | `completionRate` was a display string (`"50.00%"`). | A plain percentage (`"50.00"`), like every other rate. |
+| Schedule | `GET /availability` listed only verified doctors' slots, so an unverified doctor could not see the open times they added. | `GET /availability/mine` lists a doctor's own slots whatever their verification state. |
+| Consultations | A doctor could start a consultation days early. | Starting follows the joining window (10 minutes before the start until the booked end): `409 CONSULTATION_NOT_OPEN` otherwise. |
+| Reviews | No way to fetch "my review of consultation X"; the UI paged through `/reviews/mine`. | `GET /consultations/{id}/review` returns it, or `null`. |
+| Admin payments | The record carried refunds but not disputes, or what was left to refund. | It carries `disputes` and `funds` (returned, refunding, disputed, available), worked out by the rule the refund and dispute endpoints enforce. |
+
+If another gap turns up, list it above this table: what the API does, what the UI does meanwhile, and what would fix it.
 
 Features the backend doesn't offer at all (doctor accept/decline, avatars, account deletion and so on) are listed in [RESEARCH.md §1.6](RESEARCH.md#16-what-the-backend-does-not-support-no-fake-ui-for-these).
-
-| # | Area | What the API does | Effect on the UI | What the UI does | What would fix it |
-|---|---|---|---|---|---|
-| 1 | Schedule | `GET /availability` lists only verified doctors' slots, including when the doctor asks for their own. | An unverified doctor can add open times but can't see them. | The calendar shows a notice explaining that open times appear once the profile is verified. Weekly hours (templates) are listed normally. | Let a doctor list their own slots whatever their verification state (for example `GET /doctors/me/availability`). |
-| 2 | Consultations | `SCHEDULED → IN_PROGRESS` has no time window: a doctor can start a consultation days early. | Starting early would open the room and change the status before the patient expects it. | "Start consultation" shows only while the room is open (10 minutes before the start until the booked end), the same window the API uses for joining. | Enforce the open window on the start transition as well. |
-| 3 | Reviews | There is no way to fetch "my review of consultation X". | The appointment page needs it to show "Write a review" or the existing review. | Pages through `GET /reviews/mine` (50 at a time, at most 20 pages) and picks the match. | `GET /consultations/{id}/review`, or a `consultationId` filter on `/reviews/mine`. |
-| 4 | Admin payments | The admin payment record includes refunds but not disputes, and no "available to refund" figure. | The refund and dispute dialogs can't count open disputes when showing what is left. | Subtracts settled and in-flight refunds (paise-exact, as the API does) and relies on the API's message when an open dispute lowers the limit further. | Add `disputes` (or `available`) to `AdminPaymentRecord`. |
 
 ## Behaviour worth knowing (not gaps)
 

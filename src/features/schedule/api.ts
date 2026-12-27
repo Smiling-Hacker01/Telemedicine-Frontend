@@ -25,8 +25,9 @@ const keys = {
 const SHOWN = ["AVAILABLE", "HELD", "BOOKED"] as const;
 
 /**
- * The doctor's own slots between two calendar days (inclusive) in `tz`.
- * The listing takes one status at a time, so the three shown are read together.
+ * The doctor's own slots between two calendar days (inclusive) in `tz`,
+ * whether or not the doctor is verified yet. The listing takes one status at
+ * a time, so the three shown are read together.
  */
 export function useOwnSlots(
   doctorId: string,
@@ -41,10 +42,9 @@ export function useOwnSlots(
       const pages = await Promise.all(
         SHOWN.map((status) =>
           listOf(
-            api.GET("/api/v1/availability/", {
+            api.GET("/api/v1/availability/mine", {
               params: {
                 query: {
-                  doctorId,
                   status,
                   startDate: from,
                   endDate: to,
