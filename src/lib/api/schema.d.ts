@@ -2697,6 +2697,55 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/availability/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    endDate?: string;
+                    limit?: number;
+                    page?: number;
+                    startDate?: string;
+                    status?: "AVAILABLE" | "HELD" | "BOOKED" | "CANCELLED";
+                    tz?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            correlationId?: string;
+                            data: components["schemas"]["Slot"][];
+                            message?: string;
+                            meta: components["schemas"]["PaginationMeta"];
+                            /** @enum {boolean} */
+                            success: true;
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/availability/templates": {
         parameters: {
             query?: never;
@@ -3667,7 +3716,36 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Default Response */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            correlationId?: string;
+                            data: {
+                                review: components["schemas"]["MyReview"] | null;
+                            };
+                            message?: string;
+                            /** @enum {boolean} */
+                            success: true;
+                        };
+                    };
+                };
+            };
+        };
         put?: never;
         post: {
             parameters: {
@@ -6253,11 +6331,18 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             currency: string;
+            disputes: components["schemas"]["Dispute"][];
             doctor: {
                 id: string;
                 name: string;
             };
             failureReason: string | null;
+            funds: {
+                available: string;
+                disputed: string;
+                refunding: string;
+                returned: string;
+            };
             invoiceNumber: string | null;
             /** Format: date-time */
             paidAt: string | null;
