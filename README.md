@@ -46,16 +46,17 @@ The password is the one the backend's seed sets. The administrator must turn on 
 
 All variables are checked at start-up (`src/config/env.ts`, `src/config/server-env.ts`); the app refuses to start with a missing or malformed one.
 
-| Variable                  | Where it is used   | Local value                                                       | Notes                                                                                                                 |
-| ------------------------- | ------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `API_BASE_URL`            | server only        | `http://localhost:3000`                                           | The backend, as this app's server reaches it. Never sent to browsers.                                                 |
-| `NEXT_PUBLIC_APP_URL`     | server and browser | `http://localhost:3001`                                           | This app's public URL. Used for the Origin check on writes, and `https://` here turns on `upgrade-insecure-requests`. |
-| `NEXT_PUBLIC_WS_BASE_URL` | browser            | `ws://localhost:3000`                                             | The backend's public socket URL (chat). `wss://` in production.                                                       |
-| `NEXT_PUBLIC_SMS_ENABLED` | browser            | `false`                                                           | Shows the text-message reminder option only when the backend really sends SMS.                                        |
-| `CSP_CONNECT_ORIGINS`     | server only        | `http://localhost:9002 ws://localhost:7880 http://localhost:7880` | Other origins browsers may connect to: file storage (uploads) and LiveKit (calls). Space separated.                   |
-| `SESSION_COOKIE_SECURE`   | server only        | `false`                                                           | `true` everywhere except plain-http local development. Also gives the cookies the `__Host-` prefix.                   |
+| Variable                                             | Where it is used   | Local value                                                       | Notes                                                                                                                 |
+| ---------------------------------------------------- | ------------------ | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `API_BASE_URL`                                       | server only        | `http://localhost:3000`                                           | The backend, as this app's server reaches it. Never sent to browsers.                                                 |
+| `NEXT_PUBLIC_APP_URL`                                | server and browser | `http://localhost:3001`                                           | This app's public URL. Used for the Origin check on writes, and `https://` here turns on `upgrade-insecure-requests`. |
+| `NEXT_PUBLIC_WS_BASE_URL`                            | browser            | `ws://localhost:3000`                                             | The backend's public socket URL (chat). `wss://` in production.                                                       |
+| `NEXT_PUBLIC_SMS_ENABLED`                            | browser            | `false`                                                           | Shows the text-message reminder option only when the backend really sends SMS.                                        |
+| `CSP_CONNECT_ORIGINS`                                | server only        | `http://localhost:9002 ws://localhost:7880 http://localhost:7880` | Other origins browsers may connect to: file storage (uploads) and LiveKit (calls). Space separated.                   |
+| `SESSION_COOKIE_SECURE`                              | server only        | `false`                                                           | `true` everywhere except plain-http local development. Also gives the cookies the `__Host-` prefix.                   |
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | server only        | empty                                                             | Shared refresh-token rotation when several instances run. Both or neither; required on Vercel.                        |
 
-No secret lives in this app. Tokens are kept in httpOnly cookies set by the app's own server.
+The only secret this app holds is the Upstash token, when one is set. Tokens are kept in httpOnly cookies set by the app's own server.
 
 ## Scripts
 
@@ -124,7 +125,7 @@ The details, folder layout, module rules and decisions are in [docs/FRONTEND_ARC
 
 ## Deployment
 
-The production setup runs this app in Docker next to the backend: the backend repository's `docker-compose.prod.yml` builds it from this repository's [Dockerfile](Dockerfile) and puts Caddy (HTTPS) in front. The step-by-step guide, from DNS to backups, is the backend's `docs/deployment.md`.
+Two ways are documented: **Vercel** (free Hobby plan), step by step in [docs/DEPLOYMENT_VERCEL.md](docs/DEPLOYMENT_VERCEL.md), or **Docker** next to the backend. The Docker setup: the backend repository's `docker-compose.prod.yml` builds it from this repository's [Dockerfile](Dockerfile) and puts Caddy (HTTPS) in front. The step-by-step guide, from DNS to backups, is the backend's `docs/deployment.md`.
 
 To build the image on its own:
 
@@ -150,7 +151,7 @@ Whatever runs it:
 2. **Point the backend at it.** The backend's `APP_PUBLIC_URL` must be this app's URL (email links), and its `CORS_ORIGIN` must include it (the chat socket handshake comes straight from browsers).
 3. **Set `CSP_CONNECT_ORIGINS`** to the public origins of file storage and LiveKit, and `NEXT_PUBLIC_WS_BASE_URL` to the backend's `wss://` URL.
 4. **Forward the client address.** The load balancer in front of this app must set `X-Forwarded-For`. The backend currently trusts that header from any caller (`trustProxy: true`). Restrict it to your proxies' addresses or hop count, or a client could choose its own address for rate limiting. In the backend's `docker-compose.prod.yml` this holds: the API is reachable only through Caddy, which replaces any `X-Forwarded-For` a client sends, and through this app.
-5. **One instance, or sticky sessions.** The single-flight refresh is per process. With several instances, route each user to the same instance, or add a shared lock first (ADR-3 in the architecture doc).
+5. **Several instances need the shared store.** Refresh rotation is shared within a process by memory and across instances by Upstash Redis. With more than one instance, set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (ADR-3 in the architecture doc).
 6. **Make the backend reachable from this server** at `API_BASE_URL`. A private network address is best; browsers never call it directly, except for the chat socket, file storage and LiveKit.
 
 ## Known limitations
@@ -172,3 +173,4 @@ Whatever runs it:
 | [docs/USER_JOURNEYS.md](docs/USER_JOURNEYS.md)                 | The journeys per role                                                           |
 | [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)                 | Colour, type, spacing, components, writing and accessibility rules              |
 | [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md)     | Phases, gates and status                                                        |
+| [docs/DEPLOYMENT_VERCEL.md](docs/DEPLOYMENT_VERCEL.md)         | Deploying on Vercel's free plan, step by step                                   |
