@@ -30,35 +30,61 @@ export function checkFile(file: File, purpose: UploadPurpose): string | null {
   return null;
 }
 
-function postToStorage(
+/** Headers a browser sets by itself and refuses from a script. */
+const BROWSER_SET_HEADERS = new Set(["content-length", "host"]);
+
+const storageError = (status: number) =>
+  new ApiError({
+    status: status || 502,
+    errorCode: "UPLOAD_FAILED",
+    detail: "The file couldn't be stored. Please try again.",
+  });
+
+/**
+ * PUTs the file's bytes to the presigned URL. The signature covers the
+ * content type and the exact size, so the headers are sent as given and
+ * the body is the file itself (the browser sets Content-Length from it).
+ */
+function putToStorage(
   upload: Schema<"PresignedUpload">,
   file: File,
   onProgress: (fraction: number) => void,
   signal?: AbortSignal,
 ): Promise<void> {
+  if (file.size !== upload.sizeBytes) {
+    // The file changed on disk after the upload began; storage would refuse it.
+    return Promise.reject(
+      new ApiError({
+        status: 409,
+        errorCode: "UPLOAD_FAILED",
+        detail: "The file changed while uploading. Please choose it again.",
+      }),
+    );
+  }
   return new Promise((resolve, reject) => {
-    const form = new FormData();
-    for (const [key, value] of Object.entries(
-      upload.fields as Record<string, string>,
-    ))
-      form.append(key, value);
-    form.append(upload.fileField, file);
-
+    if (signal?.aborted) {
+      reject(
+        new ApiError({
+          status: 0,
+          errorCode: "ABORTED",
+          detail: "The upload was cancelled.",
+        }),
+      );
+      return;
+    }
     const xhr = new XMLHttpRequest();
-    xhr.open("POST", upload.url);
+    xhr.open(upload.method, upload.url);
+    for (const [name, value] of Object.entries(upload.headers)) {
+      if (!BROWSER_SET_HEADERS.has(name.toLowerCase()))
+        xhr.setRequestHeader(name, value);
+    }
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable) onProgress(e.loaded / e.total);
     };
     xhr.onload = () =>
       xhr.status >= 200 && xhr.status < 300
         ? resolve()
-        : reject(
-            new ApiError({
-              status: xhr.status || 502,
-              errorCode: "UPLOAD_FAILED",
-              detail: "The file couldn't be stored. Please try again.",
-            }),
-          );
+        : reject(storageError(xhr.status));
     xhr.onerror = () =>
       reject(
         new ApiError({
@@ -77,13 +103,13 @@ function postToStorage(
         }),
       );
     signal?.addEventListener("abort", () => xhr.abort(), { once: true });
-    xhr.send(form);
+    xhr.send(file);
   });
 }
 
 /**
- * The three steps: ask for a presigned form, send the bytes straight to
- * storage, then ask the backend to check and accept the file.
+ * The three steps: ask for a presigned upload URL, send the bytes straight
+ * to storage, then ask the backend to check and accept the file.
  */
 export async function uploadFile(
   file: File,
@@ -103,7 +129,7 @@ export async function uploadFile(
       },
     }),
   );
-  await postToStorage(started.upload, file, onProgress, signal);
+  await putToStorage(started.upload, file, onProgress, signal);
   const done = await unwrapData(
     api.POST("/api/v1/files/{id}/complete", {
       params: { path: { id: started.file.id } },

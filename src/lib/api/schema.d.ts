@@ -6926,14 +6926,12 @@ export interface components {
         PresignedUpload: {
             /** Format: date-time */
             expiresAt: string;
-            fields: {
+            headers: {
                 [key: string]: string;
             };
             /** @enum {string} */
-            fileField: "file";
-            maxBytes: number;
-            /** @enum {string} */
-            method: "POST";
+            method: "PUT";
+            sizeBytes: number;
             url: string;
         };
         PublicDoctor: {
